@@ -27,7 +27,7 @@ app.use(helmet({
 // CORS Configuration
 const allowedOrigins = process.env.ALLOWED_ORIGINS 
   ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
-  : ['http://localhost:5173', 'http://localhost:3000', 'https://sudhar-dev-02.github.io'];
+  : ['http://localhost:5173', 'http://localhost:3000', 'https://www.ayncare.in'];
 
 app.use(cors({
   origin: (origin, callback) => {
