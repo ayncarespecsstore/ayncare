@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "./landing/styles/globals.css";
+@import "./landing/styles/hero-spectra.css";
+
+@layer base {
+  .pos-root {
+    --brand-navy: #0B2D5B;
+    --brand-navy-dark: #061833;
+    --brand-navy-surface: #0F356B;
+    --brand-gold: #D4AF37;
+    --brand-gold-hover: #E5C358;
+    --brand-gold-muted: rgba(212, 175, 55, 0.15);
+    --bg-primary: #061833;
+    --bg-glass-light: rgba(255, 255, 255, 0.85);
+    --bg-glass-dark: rgba(6, 24, 51, 0.82);
+    --glass-border-light: rgba(11, 45, 91, 0.12);
+    --glass-border-dark: rgba(212, 175, 55, 0.2);
+    --glass-shadow: 0 20px 50px rgba(6, 24, 51, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-brand {
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+}
+
+/* Hide increase & decrease spinner buttons for all number inputs */
+.pos-root input[type=number]::-webkit-inner-spin-button,
+.pos-root input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.pos-root input[type=number] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Prevent select dropdowns from overflowing container bounds on mobile */
+.pos-root select {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.pos-root select option {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+/* Ambient Optics India Navy & Gold Mesh Background */
+.aurora-bg-light {
+  background-color: #f4f7fb;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(11, 45, 91, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(212, 175, 55, 0.14) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(11, 45, 91, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(212, 175, 55, 0.08) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+.aurora-bg-dark {
+  background-color: #061833;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(11, 45, 91, 0.6) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(212, 175, 55, 0.18) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(11, 45, 91, 0.4) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(6, 24, 51, 0.9) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* Premium Frosted Glass Panel (Light Mode) */
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(11, 45, 91, 0.12);
+  box-shadow: 
+    0 20px 40px -15px rgba(11, 45, 91, 0.08),
+    0 1px 3px 0 rgba(0, 0, 0, 0.04),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Premium Frosted Glass Panel (Dark Mode) */
+.glass-panel-dark {
+  background: rgba(8, 28, 58, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  box-shadow: 
+    0 20px 50px rgba(3, 13, 30, 0.7),
+    inset 0 1px 1px 0 rgba(212, 175, 55, 0.12);
+}
+
+/* Frosted Input Fields */
+.glass-input-light {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(11, 45, 91, 0.2);
+  box-shadow: inset 0 2px 4px 0 rgba(11, 45, 91, 0.03);
+  transition: all 0.2s ease-in-out;
+}
+.glass-input-light:focus {
+  background: #ffffff;
+  border-color: #D4AF37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25), inset 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+}
+
+.glass-input-dark {
+  background: rgba(6, 24, 51, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease-in-out;
+}
+.glass-input-dark:focus {
+  background: rgba(8, 30, 65, 0.95);
+  border-color: #D4AF37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35);
+}
+
+/* Custom Floating Glass Dock */
+.glass-dock-light {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border: 1px solid rgba(11, 45, 91, 0.15);
+  box-shadow: 
+    0 20px 40px -10px rgba(11, 45, 91, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
+}
+
+.glass-dock-dark {
+  background: rgba(6, 24, 51, 0.92);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: 0 20px 50px rgba(3, 13, 30, 0.8);
+}
+
+/* Scrollbar */
+html.pos-active ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html.pos-active ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.pos-active ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+  border-radius: 9999px;
+}
+html.pos-active ::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.6);
+}
+
+/* Print Styles */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area, .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}
