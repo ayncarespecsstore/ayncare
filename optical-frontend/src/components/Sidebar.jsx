@@ -12,7 +12,8 @@ import {
   BarChart3,
   Users,
   UserPlus,
-  Wallet
+  Wallet,
+  Image as ImageIcon
 } from 'lucide-react';
 import logoImg from '../assets/logo.jpeg';
 
@@ -41,7 +42,8 @@ export default function Sidebar({
     ...(userRole === 'admin' ? [
       { id: 'reports', label: 'Reports', icon: BarChart3, color: 'from-blue-600 to-indigo-700', badge: null },
       { id: 'customers', label: 'Customer Info', icon: Users, color: 'from-blue-600 to-indigo-700', badge: null },
-      { id: 'staff', label: 'Add Staff', icon: UserPlus, color: 'from-blue-600 to-indigo-700', badge: null }
+      { id: 'staff', label: 'Add Staff', icon: UserPlus, color: 'from-blue-600 to-indigo-700', badge: null },
+      { id: 'popup', label: 'Popup Banner', icon: ImageIcon, color: 'from-blue-600 to-indigo-700', badge: null }
     ] : [])
   ];
 

@@ -4,11 +4,10 @@ import {
   ArrowUpRight,
   CalendarCheck,
   CheckCircle2,
-  Clock3,
   Layers,
+  Mail,
   MapPin,
   MessageCircle,
-  Navigation,
   Phone,
   Send,
 } from "lucide-react";
@@ -32,15 +31,49 @@ const serviceOptions = [
   "General Optical Consultation",
 ];
 
+function InstagramIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...props}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function FacebookIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...props}>
+      <path d="M14.5 8.5V6.8c0-.8.5-1.3 1.4-1.3H18V2.5h-2.8c-2.7 0-4.2 1.6-4.2 4.2v1.8H8v3h3V21h3.5v-9.5h2.6l.4-3h-3Z" />
+    </svg>
+  );
+}
+
 export function ContactSection() {
   const reduceMotion = useReducedMotion();
   const { notify } = useStore();
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [activeBranchId, setActiveBranchId] = useState("optics-india");
   const [mapMode, setMapMode] = useState("satellite");
 
+  const activeBranch =
+    SITE.branches.find((b) => b.id === activeBranchId) || SITE.branches[0];
+  const aynCareBranch =
+    SITE.branches.find((b) => b.id === "ayn-care") || SITE.branches[1];
+
+  const handleSelectBranch = (branchId) => {
+    const target = SITE.branches.find((b) => b.id === branchId);
+    setActiveBranchId(branchId);
+    if (target?.defaultMapMode) {
+      setMapMode(target.defaultMapMode);
+    }
+  };
+
   const activeMapUrl =
-    mapMode === "satellite" ? SITE.mapEmbedSatelliteUrl : SITE.mapEmbedStandardUrl;
+    mapMode === "satellite"
+      ? activeBranch.mapEmbedSatelliteUrl
+      : activeBranch.mapEmbedStandardUrl;
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -65,7 +98,7 @@ export function ContactSection() {
 
       <div className="container-luxe relative z-10 mx-auto">
         {/* ===================================================================
-            1. SECTION HEADER
+            1. SECTION HEADER & AYN CARE QUICK CONTACT CARD
            =================================================================== */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
@@ -74,40 +107,99 @@ export function ContactSection() {
               <br />
               <span className="italic text-sky-900">Try things on.</span>
             </h2>
+            <p className="mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-slate-600">
+              Visit <strong className="text-slate-900">AYN CARE</strong> on Gandhinagar Bypass Road or our heritage <strong className="text-slate-900">Optics India</strong> showroom on Anna Salai, Tiruvannamalai.
+            </p>
           </div>
 
-          {/* Store Info & Quick Contact Card */}
+          {/* Store Info & Quick Contact Card (AYN CARE Primary Hub) */}
           <div className="w-full sm:max-w-md lg:max-w-lg rounded-2xl sm:rounded-3xl border border-sky-200/90 bg-white/95 p-4.5 sm:p-5 shadow-[0_12px_32px_-8px_rgba(14,165,233,0.12)] backdrop-blur-xl">
-            {/* Hours Header */}
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-sky-100">
+            {/* Hours & Social Quick Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-sky-100">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-50/90 px-3 py-1 text-xs font-semibold text-emerald-800">
                 <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>Shop Open: 10:00 AM – 9:15 PM</span>
               </div>
-              <span className="text-[0.68rem] font-medium text-slate-400">
-                Mon – Sat
-              </span>
+
+              <div className="flex items-center gap-1.5">
+                <a
+                  href={SITE.facebookUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="AYN Care Facebook"
+                  title="Follow AYN Care on Facebook"
+                  className="grid size-7 place-items-center rounded-lg border border-sky-200 bg-sky-50/80 text-sky-700 transition hover:bg-sky-600 hover:border-sky-600 hover:text-white"
+                >
+                  <FacebookIcon className="size-3.5" />
+                </a>
+                <a
+                  href={SITE.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`AYN Care Instagram (${SITE.instagramHandle})`}
+                  title={`Instagram: ${SITE.instagramHandle}`}
+                  className="grid size-7 place-items-center rounded-lg border border-pink-200 bg-pink-50/80 text-pink-700 transition hover:bg-pink-600 hover:border-pink-600 hover:text-white"
+                >
+                  <InstagramIcon className="size-3.5" />
+                </a>
+                <a
+                  href={SITE.mapShareUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="AYN Care Google Map"
+                  title="Open AYN Care on Google Maps"
+                  className="grid size-7 place-items-center rounded-lg border border-amber-200 bg-amber-50/80 text-amber-700 transition hover:bg-amber-500 hover:border-amber-500 hover:text-white"
+                >
+                  <MapPin className="size-3.5" />
+                </a>
+                <a
+                  href={`mailto:${SITE.email}`}
+                  aria-label={`Email ${SITE.email}`}
+                  title={`Email: ${SITE.email}`}
+                  className="grid size-7 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-[#0b1320] hover:border-[#0b1320] hover:text-white"
+                >
+                  <Mail className="size-3.5" />
+                </a>
+              </div>
             </div>
 
-            {/* Address Line */}
+            {/* AYN Care Clinic Address */}
             <div className="mt-3 flex items-start gap-2.5">
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sky-50 text-sky-600 border border-sky-100 mt-0.5">
                 <MapPin className="size-3.5 text-sky-600" />
               </span>
               <div className="text-xs sm:text-[0.82rem] leading-relaxed text-slate-700">
-                <p className="font-semibold text-slate-900">
-                  No 10 ALC Complex, Opposite Periyar Statue
-                </p>
-                <p className="text-slate-500 text-[0.76rem] sm:text-[0.8rem]">
-                  Anna Salai, Tiruvannamalai – 606601, Tamil Nadu
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="rounded-md bg-sky-600 px-1.5 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-white">
+                    AYN CARE
+                  </span>
+                  <p className="font-semibold text-slate-900">
+                    {aynCareBranch.address.line1}
+                  </p>
+                </div>
+                <p className="text-slate-500 text-[0.76rem] sm:text-[0.8rem] mt-0.5">
+                  {aynCareBranch.address.line2}
                 </p>
               </div>
             </div>
 
-            {/* Phone & Contact CTA Bar (Increased size & width with high visual prominence) */}
+            {/* Email Line */}
+            <div className="mt-2.5 flex items-center gap-2.5 text-xs text-slate-600">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sky-50/70 text-sky-600 border border-sky-100">
+                <Mail className="size-3.5" />
+              </span>
+              <a
+                href={`mailto:${SITE.email}`}
+                className="font-semibold text-slate-800 hover:text-sky-700 transition truncate"
+              >
+                {SITE.email}
+              </a>
+            </div>
+
+            {/* Phone & WhatsApp CTA Bar */}
             <div className="mt-3.5 pt-3 border-t border-sky-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <a
-                href={`tel:${SITE.phones[0].raw}`}
+                href={`tel:${SITE.callingPhone.raw}`}
                 className="flex-1 flex items-center justify-between gap-3 rounded-xl bg-[#0b1320] px-4 py-2.5 text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.99] group cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
@@ -116,28 +208,35 @@ export function ContactSection() {
                   </span>
                   <div>
                     <span className="block text-[0.54rem] uppercase font-bold tracking-wider text-slate-400">
-                      Direct Store Line
+                      AYN Care Calling
                     </span>
-                    <span className="block text-sm sm:text-[0.95rem] font-bold tracking-wide text-white">
-                      {SITE.phones[0].display}
+                    <span className="block text-sm sm:text-[0.92rem] font-bold tracking-wide text-white">
+                      {SITE.callingPhone.display}
                     </span>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[0.68rem] font-semibold text-sky-300 group-hover:text-white transition-colors">
-                  Call Now
+                  Call
                   <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </a>
 
               <a
-                href={`https://wa.me/${SITE.whatsapp}?text=Hello%20Ayn%20Care%2C%20I%20have%20an%20inquiry%20regarding%20store%20timings%20and%20frames.`}
+                href={`https://wa.me/${SITE.whatsapp}?text=Hello%20AYN%20Care%2C%20I%20have%20an%20inquiry%20regarding%20store%20timings%20and%20frames.`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] cursor-pointer"
-                title="Chat with Store on WhatsApp"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] cursor-pointer"
+                title={`Chat with AYN Care on WhatsApp (${SITE.whatsappDisplay})`}
               >
-                <MessageCircle className="size-4" />
-                <span className="sm:hidden lg:inline">WhatsApp</span>
+                <MessageCircle className="size-4 shrink-0" />
+                <div className="text-left leading-tight">
+                  <span className="block text-[0.5rem] uppercase tracking-wider text-emerald-100">
+                    AYN Care WhatsApp
+                  </span>
+                  <span className="block text-[0.76rem] font-bold">
+                    {SITE.whatsappDisplay}
+                  </span>
+                </div>
               </a>
             </div>
           </div>
@@ -174,7 +273,7 @@ export function ContactSection() {
                   We will see you soon.
                 </h3>
                 <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-600">
-                  Thank you for choosing AYN. Our optometrist Farook L will call you shortly to
+                  Thank you for choosing AYN CARE. Our optometrist Farook L will call you shortly to
                   confirm your visit and prepare a curated selection in your preferred style.
                 </p>
                 <button
@@ -200,7 +299,7 @@ export function ContactSection() {
                   </span>
                 </div>
 
-                {/* Form Inputs Grid: Compact 3-Row Symmetrical Layout */}
+                {/* Form Inputs Grid */}
                 <div className="mt-5 space-y-2.5">
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     <Field label="Your Name" htmlFor="name">
@@ -301,27 +400,30 @@ export function ContactSection() {
 
             {/* Quick Contact Ribbon under form */}
             <div className="mt-5 border-t border-sky-100 pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-[0.8rem] text-slate-600 font-medium">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <MapPin className="size-3.5 text-sky-600 shrink-0" />
-                  <span className="truncate max-w-[280px] sm:max-w-none">{SITE.address.full}</span>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-[0.78rem] text-slate-600 font-medium">
+                <a
+                  href={`mailto:${SITE.email}`}
+                  className="flex items-center gap-1.5 min-w-0 hover:text-sky-700 transition"
+                >
+                  <Mail className="size-3.5 text-sky-600 shrink-0" />
+                  <span className="truncate">{SITE.email}</span>
+                </a>
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   <a
-                    href={`tel:${SITE.phones[0].raw}`}
+                    href={`tel:${SITE.callingPhone.raw}`}
                     className="flex items-center gap-1.5 font-bold text-slate-900 hover:text-sky-600 transition"
                   >
                     <Phone className="size-3.5 text-sky-600" />
-                    <span>{SITE.phones[0].display}</span>
+                    <span>{SITE.callingPhone.display}</span>
                   </a>
                   <a
-                    href={`https://wa.me/${SITE.whatsapp}?text=Hello%20Ayn%20Care%2C%20I%20would%20like%20to%20reserve%20an%20appointment.`}
+                    href={`https://wa.me/${SITE.whatsapp}?text=Hello%20AYN%20Care%2C%20I%20would%20like%20to%20reserve%20an%20appointment.`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-2xs"
                   >
                     <MessageCircle className="size-3" />
-                    <span>WhatsApp</span>
+                    <span>WhatsApp · {SITE.whatsappDisplay}</span>
                   </a>
                 </div>
               </div>
@@ -330,44 +432,138 @@ export function ContactSection() {
         </div>
 
         {/* ===================================================================
-            3. LUXURY SATELLITE MAP ATELIER LOCATION
+            3. MULTI-BRANCH DIRECTORY & INTERACTIVE BRANCH MAP
            =================================================================== */}
-        <div className="mx-auto mt-12 w-full max-w-4xl overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-sky-300/40 bg-[#0d1522] shadow-[0_20px_45px_-12px_rgba(14,165,233,0.18)]">
-          <div className="relative">
-            <iframe
-              key={mapMode}
-              src={activeMapUrl}
-              className="contact-map-frame h-72 w-full border-0 sm:h-80 md:h-[22rem]"
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title="Ayn Care store location on Google Maps satellite view"
-            />
+        <div className="mx-auto mt-12 w-full max-w-4xl">
+          {/* 2-Column Branch Info Cards (Click either card to focus map) */}
+          <div className="mb-5 grid gap-3.5 sm:grid-cols-2">
+            {SITE.branches.map((branch) => {
+              const isActive = branch.id === activeBranch.id;
+              return (
+                <div
+                  key={branch.id}
+                  onClick={() => handleSelectBranch(branch.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleSelectBranch(branch.id);
+                    }
+                  }}
+                  className={`group relative flex flex-col justify-between rounded-2xl border p-4 transition-all cursor-pointer ${
+                    isActive
+                      ? "border-sky-500 bg-white shadow-[0_12px_28px_-8px_rgba(14,165,233,0.22)] ring-2 ring-sky-400/25"
+                      : "border-sky-200/80 bg-white/80 hover:border-sky-300 hover:bg-white shadow-xs"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.14em] ${
+                          branch.id === "ayn-care"
+                            ? "bg-sky-600 text-white"
+                            : "bg-[#0b1320] text-sky-200"
+                        }`}
+                      >
+                        <MapPin className="size-3" />
+                        <span>{branch.badge}</span>
+                      </span>
 
-            {/* Map Top Floating Glass Bar */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2.5 p-3 sm:p-4">
-              {/* Store Identity Pill */}
-              <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-white/20 bg-[#0b1320]/85 px-3 py-1.5 shadow-xl backdrop-blur-md">
-                <span className="grid size-7 place-items-center rounded-full bg-sky-500 text-white shadow-sm shadow-sky-500/40">
-                  <Navigation className="size-3.5" />
-                </span>
-                <div className="pr-1">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-white sm:text-[0.62rem]">
-                      AYN – Eye Clinic & Specs Store
+                      <span
+                        className={`text-[0.6rem] font-bold uppercase tracking-wider ${
+                          isActive ? "text-sky-600" : "text-slate-400 group-hover:text-sky-600"
+                        }`}
+                      >
+                        {isActive ? "● Viewing on Map" : "Click to View Map →"}
+                      </span>
+                    </div>
+
+                    <h4 className="mt-2.5 text-sm sm:text-[0.95rem] font-bold text-slate-900">
+                      {branch.name}
+                    </h4>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      {branch.address.line1}
+                      <br />
+                      {branch.address.line2}
                     </p>
-                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" title="Open Today" />
                   </div>
-                  <p className="text-[0.48rem] font-medium text-slate-300 sm:text-[0.52rem]">
-                    Anna Salai · 12.2346° N, 79.0753° E
-                  </p>
-                </div>
-              </div>
 
-              {/* Actions: View Toggle + Directions CTA */}
-              <div className="pointer-events-auto flex items-center gap-2">
+                  {/* Direct Branch Call & WhatsApp Pills */}
+                  <div
+                    className="mt-3.5 pt-2.5 border-t border-sky-100 flex flex-wrap items-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {branch.id === "ayn-care" && (
+                      <a
+                        href={`tel:${branch.phone.raw}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[0.68rem] font-bold text-white transition hover:bg-slate-800"
+                      >
+                        <Phone className="size-3 text-sky-300" />
+                        <span>Call: {branch.phone.display}</span>
+                      </a>
+                    )}
+                    <a
+                      href={branch.whatsapp.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[0.68rem] font-bold text-white transition hover:bg-emerald-700"
+                    >
+                      <MessageCircle className="size-3" />
+                      <span>WhatsApp: {branch.whatsapp.display}</span>
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* =================================================================
+              INTERACTIVE MAP CARD (WITH IN-MAP "AYN CARE" BADGE SWITCHER)
+             ================================================================= */}
+          <div className="overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-sky-300/40 bg-[#0d1522] shadow-[0_20px_45px_-12px_rgba(14,165,233,0.18)]">
+            <div className="relative">
+              <iframe
+                key={`${activeBranch.id}-${mapMode}`}
+                src={activeMapUrl}
+                className="contact-map-frame h-76 w-full border-0 sm:h-88 md:h-[25rem]"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy={activeBranch.referrerPolicy}
+                title={`${activeBranch.name} location on Google Maps`}
+              />
+
+              {/* Map Top Floating Glass Bar */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
+                {/* In-Map Clickable Branch Switcher Badges (Optics India | AYN Care) */}
+                <div className="pointer-events-auto flex items-center rounded-full border border-white/20 bg-[#0b1320]/90 p-0.5 shadow-xl backdrop-blur-md">
+                  {SITE.branches.map((branch) => {
+                    const isActive = branch.id === activeBranch.id;
+                    return (
+                      <button
+                        key={branch.id}
+                        type="button"
+                        onClick={() => handleSelectBranch(branch.id)}
+                        className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.52rem] sm:text-[0.56rem] font-bold uppercase tracking-[0.12em] transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-emerald-500 text-[#06131f] shadow-sm"
+                            : "text-slate-200 hover:text-white hover:bg-white/10"
+                        }`}
+                      >
+                        <span
+                          className={`size-1.5 rounded-full ${
+                            isActive ? "bg-[#06131f]" : "bg-emerald-400"
+                          }`}
+                        />
+                        <span>{branch.badge}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {/* Map Mode Switcher */}
-                <div className="flex items-center rounded-full border border-white/20 bg-[#0b1320]/85 p-0.5 shadow-xl backdrop-blur-md">
+                <div className="pointer-events-auto flex items-center rounded-full border border-white/20 bg-[#0b1320]/90 p-0.5 shadow-xl backdrop-blur-md">
                   <button
                     type="button"
                     onClick={() => setMapMode("satellite")}
@@ -393,35 +589,25 @@ export function ContactSection() {
                     <span>Map</span>
                   </button>
                 </div>
-
-                {/* Get Directions Button */}
-                <a
-                  href={SITE.mapShareUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500 px-3.5 py-1.5 text-[0.54rem] sm:text-[0.58rem] font-bold uppercase tracking-[0.12em] text-white shadow-lg shadow-sky-500/25 transition-all duration-200 hover:bg-sky-400 hover:scale-[1.03] active:scale-[0.98] cursor-pointer backdrop-blur-md"
-                >
-                  <span>Directions</span>
-                  <ArrowUpRight className="size-3 stroke-[2.5]" />
-                </a>
               </div>
             </div>
-          </div>
 
-          {/* Sub-bar Address & Quick Info */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/10 bg-[#0d1522] px-4 py-2.5 text-[0.56rem] text-slate-300 sm:px-5">
-            <div className="flex items-center gap-2">
-              <MapPin className="size-3.5 text-sky-400 shrink-0" />
-              <span className="font-semibold text-white">{SITE.address.full}</span>
-            </div>
-            <div className="flex items-center gap-3 text-slate-400">
-              <span className="font-medium text-slate-300">Opposite Periyar Statue · ALC Complex</span>
-              <span className="text-slate-600">|</span>
+            {/* Sub-bar Address & Open Google Maps */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/10 bg-[#0d1522] px-4 py-3 text-[0.62rem] sm:text-xs text-slate-300 sm:px-5">
+              <div className="flex items-start sm:items-center gap-2">
+                <MapPin className="size-3.5 text-sky-400 shrink-0 mt-0.5 sm:mt-0" />
+                <div>
+                  <span className="mr-2 inline-block rounded bg-sky-500/20 border border-sky-400/30 px-1.5 py-0.5 text-[0.54rem] font-bold uppercase tracking-wider text-sky-300">
+                    {activeBranch.badge}
+                  </span>
+                  <span className="font-semibold text-white">{activeBranch.address.full}</span>
+                </div>
+              </div>
               <a
-                href={SITE.mapShareUrl}
+                href={activeBranch.mapShareUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-bold text-sky-400 hover:text-sky-300 hover:underline"
+                className="inline-flex items-center gap-1 font-bold text-sky-400 hover:text-sky-300 hover:underline shrink-0"
               >
                 Open Google Maps
                 <ArrowUpRight className="size-3" />

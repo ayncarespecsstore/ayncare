@@ -10,7 +10,9 @@ const catalogSchema = new mongoose.Schema({
   lensWarranties: { type: [String], default: ['NIL', '6 months', '1 year', '2 years'] },
   frameTypes: { type: [String], default: ['Supra', 'Full frame', 'Rimless', 'Sunglass', 'Reading glass', 'Contact lens'] },
   frameBrands: { type: [String], default: ['Arcadio', 'IDEE', 'Iris', 'Fastrack', 'Titan', 'Rayban', 'Infinity', 'Nova', 'Velocity', 'Opium', 'Sizzler', 'Taghills'] },
-  frameWarranties: { type: [String], default: ['NIL', '6 months', '1 year', '2 years'] }
+  frameWarranties: { type: [String], default: ['NIL', '6 months', '1 year', '2 years'] },
+  popupImage: { type: String, default: '/assets/images/ayn_atelier_popup.jpg' },
+  popupImages: { type: [String], default: ['/assets/images/ayn_atelier_popup.jpg'] }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Catalog', catalogSchema);

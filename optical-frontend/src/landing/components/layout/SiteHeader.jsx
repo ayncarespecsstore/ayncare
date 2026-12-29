@@ -1,12 +1,10 @@
 import Link from "@/components/common/Link";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   CalendarCheck,
   CalendarDays,
-  LogIn,
   MapPin,
   Menu,
   MessageCircle,
@@ -21,7 +19,6 @@ import { cn } from "@/utils/cn";
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
-  const navigate = useNavigate();
   const {
     setAppointmentOpen,
     setSearchOpen,
@@ -75,7 +72,7 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -93,16 +90,6 @@ export function SiteHeader() {
             >
               <CalendarCheck className="size-3.5 text-sky-400" />
               <span>Book a Visit</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/login")}
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-slate-900/15 bg-white/80 px-4 py-2.5 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-slate-900 shadow-sm transition-all duration-300 hover:bg-[#0d1522] hover:text-white active:scale-95 cursor-pointer"
-              title="Staff & Store Login"
-            >
-              <LogIn className="size-3.5 text-sky-600" />
-              <span>Login</span>
             </button>
 
             <button

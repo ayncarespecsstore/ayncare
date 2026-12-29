@@ -11,7 +11,9 @@ const defaultCatalog = {
   lensWarranties: ['NIL', '6 months', '1 year', '2 years'],
   frameTypes: ['Supra', 'Full frame', 'Rimless', 'Sunglass', 'Reading glass', 'Contact lens'],
   frameBrands: ['Arcadio', 'IDEE', 'Iris', 'Fastrack', 'Titan', 'Rayban', 'Infinity', 'Nova', 'Velocity', 'Opium', 'Sizzler', 'Taghills'],
-  frameWarranties: ['NIL', '6 months', '1 year', '2 years']
+  frameWarranties: ['NIL', '6 months', '1 year', '2 years'],
+  popupImage: '/assets/images/ayn_atelier_popup.jpg',
+  popupImages: ['/assets/images/ayn_atelier_popup.jpg']
 };
 
 let inMemoryCatalog = { ...defaultCatalog };

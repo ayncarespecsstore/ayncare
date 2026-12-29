@@ -5,11 +5,103 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Send,
   Sparkles,
   X,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { CATALOG_API } from "../../../config/api";
+
+const DEFAULT_POPUP_IMAGE = "/assets/images/ayn_atelier_popup.jpg";
+
+function normalizePopupImages(data) {
+  if (Array.isArray(data?.popupImages) && data.popupImages.length > 0) {
+    const clean = data.popupImages.filter(Boolean);
+    if (clean.length > 0) return clean;
+  }
+  if (data?.popupImage) {
+    return [data.popupImage];
+  }
+  return [DEFAULT_POPUP_IMAGE];
+}
+
+function PopupImageSlider({ images, activeIndex, onChangeIndex, imgClassName }) {
+  const safeImages = images && images.length > 0 ? images : [DEFAULT_POPUP_IMAGE];
+  const currentIndex = activeIndex % safeImages.length;
+  const hasMultiple = safeImages.length > 1;
+
+  return (
+    <div className="relative w-full overflow-hidden">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.img
+          key={`${currentIndex}-${safeImages[currentIndex].slice(0, 48)}`}
+          src={safeImages[currentIndex]}
+          alt={`AYN Eye Clinic & Specs Store — Slide ${currentIndex + 1}`}
+          onError={(e) => {
+            e.currentTarget.src = DEFAULT_POPUP_IMAGE;
+          }}
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -24 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className={imgClassName}
+        />
+      </AnimatePresence>
+
+      {hasMultiple && (
+        <>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onChangeIndex((currentIndex - 1 + safeImages.length) % safeImages.length);
+            }}
+            aria-label="Previous slide"
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 flex size-7 items-center justify-center rounded-full bg-white/85 text-slate-800 shadow-md backdrop-blur-sm transition hover:bg-white active:scale-90 cursor-pointer"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onChangeIndex((currentIndex + 1) % safeImages.length);
+            }}
+            aria-label="Next slide"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 flex size-7 items-center justify-center rounded-full bg-white/85 text-slate-800 shadow-md backdrop-blur-sm transition hover:bg-white active:scale-90 cursor-pointer"
+          >
+            <ChevronRight className="size-4" />
+          </button>
+
+          <div
+            className="absolute bottom-2.5 inset-x-0 z-20 flex items-center justify-center gap-1.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {safeImages.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChangeIndex(idx);
+                }}
+                aria-label={`Go to slide ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  idx === currentIndex
+                    ? "w-5 bg-[#0b1a30] shadow-xs"
+                    : "w-1.5 bg-[#0b1a30]/35 hover:bg-[#0b1a30]/60"
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 const frameOptions = [
   "Stylist Curation",
@@ -110,6 +202,20 @@ function CustomSelect({
 
 export function AppointmentModal() {
   const { appointmentOpen, setAppointmentOpen, notify } = useStore();
+  const [popupImages, setPopupImages] = useState(() => {
+    try {
+      const savedList = localStorage.getItem("optics_popup_images");
+      if (savedList) {
+        const parsed = JSON.parse(savedList);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      const single = localStorage.getItem("optics_popup_image");
+      return single ? [single] : [DEFAULT_POPUP_IMAGE];
+    } catch {
+      return [DEFAULT_POPUP_IMAGE];
+    }
+  });
+  const [slideIndex, setSlideIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null); // "frame" | "service" | null
@@ -134,6 +240,50 @@ export function AppointmentModal() {
 
     return () => clearTimeout(timer);
   }, [setAppointmentOpen]);
+
+  // Sync popup images from backend catalog so admin changes reflect live
+  useEffect(() => {
+    let active = true;
+    let retryTimer = null;
+
+    const loadCatalogImages = (attempt = 0) => {
+      fetch(CATALOG_API, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && data) {
+            const imgs = normalizePopupImages(data);
+            setPopupImages(imgs);
+            setSlideIndex(0);
+            try {
+              localStorage.setItem("optics_popup_images", JSON.stringify(imgs));
+              localStorage.setItem("optics_popup_image", imgs[0]);
+            } catch {}
+          }
+        })
+        .catch(() => {
+          // Retry once in case Render backend is waking up from cold start
+          if (active && attempt < 1) {
+            retryTimer = window.setTimeout(() => loadCatalogImages(attempt + 1), 3500);
+          }
+        });
+    };
+
+    loadCatalogImages();
+
+    return () => {
+      active = false;
+      if (retryTimer) window.clearTimeout(retryTimer);
+    };
+  }, []);
+
+  // Auto-slide popup images when multiple slides are configured
+  useEffect(() => {
+    if (!appointmentOpen || popupImages.length <= 1) return undefined;
+    const interval = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % popupImages.length);
+    }, 3500);
+    return () => clearInterval(interval);
+  }, [appointmentOpen, popupImages.length]);
 
   // Close on Escape key
   useEffect(() => {
@@ -253,18 +403,23 @@ export function AppointmentModal() {
               {/* MOBILE VIEW (< lg): Image-Only Poster Popup               */}
               {/* Tapping the image closes popup & scrolls to #contact      */}
               {/* ========================================================= */}
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={handleMobilePosterClick}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") handleMobilePosterClick();
+                }}
                 className="relative block lg:hidden w-full overflow-hidden focus:outline-none cursor-pointer group"
                 aria-label="AYN Eye Clinic & Specs Store — Tap to book a visit"
               >
-                <img
-                  src="/assets/images/ayn_atelier_popup.jpg"
-                  alt="AYN Eye Clinic & Specs Store — See the World Differently"
-                  className="block w-full h-auto max-h-[82vh] object-contain transition-transform duration-300 group-active:scale-[0.99]"
+                <PopupImageSlider
+                  images={popupImages}
+                  activeIndex={slideIndex}
+                  onChangeIndex={setSlideIndex}
+                  imgClassName="block w-full h-auto max-h-[82vh] object-contain transition-transform duration-300 group-active:scale-[0.99]"
                 />
-              </button>
+              </div>
 
               {/* Main Content Grid (Desktop lg+): Left Form (lg:col-span-7) + Right AYN Visual Card (lg:col-span-5) */}
               <div className="hidden lg:grid lg:grid-cols-12 flex-1 overflow-y-auto overscroll-contain">
@@ -444,11 +599,12 @@ export function AppointmentModal() {
                   <div className="pointer-events-none absolute -bottom-10 -left-10 size-48 rounded-full bg-sky-400/25 blur-3xl" />
                   <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.7),transparent_70%)]" />
 
-                  <div className="relative w-full max-w-[270px] sm:max-w-[290px] rounded-2xl overflow-hidden shadow-[0_16px_40px_-10px_rgba(14,165,233,0.32)] border-2 border-white/95 transition-all duration-300 hover:shadow-[0_22px_50px_-10px_rgba(14,165,233,0.42)] hover:scale-[1.015]">
-                    <img
-                      src="/assets/images/ayn_atelier_popup.jpg"
-                      alt="AYN Eye Clinic & Specs Store — See the World Differently"
-                      className="w-full h-auto object-cover block"
+                  <div className="relative w-full max-w-[270px] sm:max-w-[290px] rounded-2xl overflow-hidden shadow-[0_16px_40px_-10px_rgba(14,165,233,0.32)] border-2 border-white/95 transition-all duration-300 hover:shadow-[0_22px_50px_-10px_rgba(14,165,233,0.42)]">
+                    <PopupImageSlider
+                      images={popupImages}
+                      activeIndex={slideIndex}
+                      onChangeIndex={setSlideIndex}
+                      imgClassName="w-full h-auto max-h-[420px] object-cover block"
                     />
                   </div>
                 </div>

@@ -20,6 +20,7 @@ const WalletPage = lazy(() => import('./components/WalletPage'));
 const ReportsPage = lazy(() => import('./components/ReportsPage'));
 const CustomerInfoPage = lazy(() => import('./components/CustomerInfoPage'));
 const StaffSetupPage = lazy(() => import('./components/StaffSetupPage'));
+const PopupSettingsPage = lazy(() => import('./components/PopupSettingsPage'));
 const InvoicePrintModal = lazy(() => import('./components/InvoicePrintModal'));
 const ItemSetupModal = lazy(() => import('./components/ItemSetupModal'));
 
@@ -1060,6 +1061,19 @@ function AppContent() {
                         onUpdateStaff={handleUpdateStaff}
                         isDarkMode={isDarkMode}
                       />
+                    </main>
+                  ) : (
+                    <Navigate to="/billing" replace />
+                  )
+                } 
+              />
+
+              <Route 
+                path="/popup" 
+                element={
+                  currentUser.role === 'admin' ? (
+                    <main className="flex-1 w-full p-4.5 max-w-[1920px] mx-auto">
+                      <PopupSettingsPage isDarkMode={isDarkMode} />
                     </main>
                   ) : (
                     <Navigate to="/billing" replace />

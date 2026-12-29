@@ -102,8 +102,7 @@ export function SiteFooter() {
               <span className="italic text-sky-300">Live beautifully.</span>
             </h2>
             <p className="hidden sm:block mt-2.5 max-w-md text-xs sm:text-sm leading-relaxed text-slate-300 font-normal">
-              A considered optical atelier on Anna Salai — bringing together independent eyewear
-              houses, precision lens craft, and personal optical care.
+              A considered optical clinic &amp; eyewear atelier in Tiruvannamalai — visiting you across Gandhinagar Bypass Road (AYN Care) and Anna Salai (Optics India).
             </p>
           </div>
 
@@ -144,7 +143,7 @@ export function SiteFooter() {
                   >
                     {social.label === "Facebook" && <FacebookIcon className="size-4 text-sky-400" />}
                     {social.label === "Google" && <GoogleIcon className="size-4 text-amber-300" />}
-                    {social.label === "Instagram" && <InstagramIcon className="size-4" />}
+                    {social.label === "Instagram" && <InstagramIcon className="size-4 text-pink-400" />}
                     {social.label === "WhatsApp" && <WhatsAppIcon className="size-4 text-emerald-400" />}
                   </a>
                 ))}
@@ -180,30 +179,46 @@ export function SiteFooter() {
               </p>
 
               <div className="mt-4 space-y-2.5">
-                {SITE.phones.map((phone, idx) => (
-                  <a
-                    key={phone.raw}
-                    href={idx === 1 ? SITE.whatsappUrl : `tel:${phone.raw}`}
-                    target={idx === 1 ? "_blank" : undefined}
-                    rel={idx === 1 ? "noopener noreferrer" : undefined}
-                    className="flex items-center justify-between gap-1.5 sm:gap-2 text-[0.72rem] sm:text-sm font-semibold text-slate-200 transition-colors duration-200 hover:text-sky-300"
-                    title={idx === 1 ? "Chat on WhatsApp" : "Call Store"}
-                  >
-                    <span className="flex items-center gap-1.5 sm:gap-2">
-                      {idx === 1 ? (
-                        <WhatsAppIcon className="size-3 sm:size-3.5 text-emerald-400 shrink-0" />
-                      ) : (
-                        <Phone className="size-3 sm:size-3.5 text-sky-400 shrink-0" />
-                      )}
-                      <span className="whitespace-nowrap">{phone.display}</span>
-                    </span>
-                    {idx === 1 && (
-                      <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 text-[0.55rem] font-bold text-emerald-300">
-                        WhatsApp
+                {SITE.phones.map((phone) => {
+                  const isWhatsapp = phone.type === "whatsapp";
+                  const href = isWhatsapp
+                    ? phone.branch === "Optics India"
+                      ? SITE.opticsIndiaWhatsappUrl
+                      : SITE.whatsappUrl
+                    : `tel:${phone.raw}`;
+                  return (
+                    <a
+                      key={`${phone.branch}-${phone.raw}`}
+                      href={href}
+                      target={isWhatsapp ? "_blank" : undefined}
+                      rel={isWhatsapp ? "noopener noreferrer" : undefined}
+                      className="flex items-center justify-between gap-1.5 sm:gap-2 text-[0.72rem] sm:text-sm font-semibold text-slate-200 transition-colors duration-200 hover:text-sky-300"
+                      title={phone.label}
+                    >
+                      <span className="flex items-center gap-1.5 sm:gap-2">
+                        {isWhatsapp ? (
+                          <WhatsAppIcon className="size-3 sm:size-3.5 text-emerald-400 shrink-0" />
+                        ) : (
+                          <Phone className="size-3 sm:size-3.5 text-sky-400 shrink-0" />
+                        )}
+                        <span className="whitespace-nowrap">{phone.display}</span>
                       </span>
-                    )}
-                  </a>
-                ))}
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[0.52rem] font-bold border shrink-0 ${
+                          isWhatsapp
+                            ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
+                            : "bg-sky-500/15 border-sky-400/30 text-sky-300"
+                        }`}
+                      >
+                        {phone.branch === "Optics India"
+                          ? "Optics India WA"
+                          : isWhatsapp
+                            ? "AYN Care WA"
+                            : "AYN Care Call"}
+                      </span>
+                    </a>
+                  );
+                })}
               </div>
 
               <a
@@ -230,11 +245,11 @@ export function SiteFooter() {
           {/* Column 3: Atelier Location (Span 2 on mobile with 2-column internal split, Span 3 on desktop) */}
           <div className="col-span-2 lg:col-span-3 order-4 lg:order-3 pt-6 sm:pt-0 border-t border-white/8 lg:border-t-0 flex flex-col justify-between">
             <div className="grid grid-cols-2 gap-4 sm:flex sm:flex-col sm:gap-0">
-              {/* Left Sub-Column on Mobile: Address & Directions */}
+              {/* Left Sub-Column on Mobile: Branch Addresses & Directions */}
               <div>
                 <div className="flex items-center gap-2 pb-1">
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-400">
-                    Visit Atelier
+                    Our Branches
                   </p>
                   <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[0.6rem] font-bold text-emerald-300 border border-emerald-500/30">
                     <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -242,40 +257,37 @@ export function SiteFooter() {
                   </span>
                 </div>
 
-                <div className="mt-3.5 space-y-3 text-xs sm:text-[0.82rem] text-slate-300 leading-relaxed">
-                  <div className="flex items-start gap-2">
-                    <MapPin className="size-3.5 text-sky-400 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-white font-semibold text-xs leading-snug">
-                        {SITE.address.line1}
-                      </p>
-                      <p className="text-slate-400 text-[0.70rem] sm:text-xs mt-0.5 leading-snug">
-                        {SITE.address.line2}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <a
-                      href={SITE.mapShareUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 text-[0.66rem] sm:text-xs font-bold uppercase tracking-wider text-sky-300 transition-all duration-200 hover:bg-sky-500 hover:text-white cursor-pointer"
-                    >
-                      <span>Get Directions</span>
-                      <ArrowUpRight className="size-3 stroke-[2.5]" />
-                    </a>
-                    <a
-                      href={SITE.googleShareUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[0.66rem] sm:text-xs font-semibold text-slate-300 transition-all duration-200 hover:border-amber-400/40 hover:bg-amber-500/10 hover:text-amber-300 cursor-pointer"
-                      title="Open Google Profile & Maps"
-                    >
-                      <GoogleIcon className="size-3 text-amber-300" />
-                      <span>Google Map</span>
-                    </a>
-                  </div>
+                <div className="mt-3.5 space-y-3.5 text-xs sm:text-[0.8rem] text-slate-300 leading-relaxed">
+                  {SITE.branches
+                    .slice()
+                    .reverse()
+                    .map((branch) => (
+                      <div key={branch.id} className="flex items-start gap-2">
+                        <MapPin className="size-3.5 text-sky-400 shrink-0 mt-0.5" />
+                        <div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="rounded bg-sky-500/20 border border-sky-400/30 px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-wider text-sky-300">
+                              {branch.badge}
+                            </span>
+                            <a
+                              href={branch.mapShareUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-0.5 text-[0.65rem] font-semibold text-amber-300 hover:underline"
+                            >
+                              <span>Map</span>
+                              <ArrowUpRight className="size-2.5" />
+                            </a>
+                          </div>
+                          <p className="text-white font-semibold text-xs leading-snug mt-1">
+                            {branch.address.line1}
+                          </p>
+                          <p className="text-slate-400 text-[0.68rem] sm:text-[0.72rem] mt-0.5 leading-snug">
+                            {branch.address.line2}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
                 </div>
               </div>
 
